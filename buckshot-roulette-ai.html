@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buckshot Roulette</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#080b0a;--tile:#17201c;--tile2:#202c26;--bone:#d6dfcc;--dim:#7d8a7f;--live:#e5352c;--blank:#4a8fd6;--gold:#e8b04a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--bone);font-family:'Special Elite','Courier New',monospace;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 38%,#1f2b25 0,#0b100e 55%,#050706 100%)}
+#app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:10px 14px;gap:8px}
+#app.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+#fl{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5}
+#fl.live{background:#ff3b2e;animation:fl .5s}#fl.blank{background:#6aa8ee;animation:fl2 .3s}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}@keyframes fl2{0%{opacity:.25}100%{opacity:0}}
+.bar{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:14px}
+.pips span{display:inline-block;width:12px;height:12px;border:1px solid var(--dim);border-radius:50%;margin-left:6px}
+.pips .w{background:var(--gold);border-color:var(--gold)}.pips .l{background:var(--live);border-color:var(--live)}
+.side{background:var(--tile);border:1px solid #2b3a32;border-radius:4px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;transition:box-shadow .3s}
+.side.turn{box-shadow:0 0 0 1px var(--gold),0 0 18px #e8b04a33}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.name{font-size:18px}.tag{font-size:12px;color:var(--gold);margin-left:6px}
+.hp{font-size:20px;letter-spacing:2px;color:var(--gold);white-space:nowrap}.hp i{font-style:normal;opacity:.15;filter:grayscale(1)}.ai{max-width:62%;font-size:12px;padding:2px 9px;border:1px solid #33463b;border-radius:10px;color:var(--dim)}.ai.on{color:#58d98a;border-color:#58d98a}.ai.think{color:var(--gold);border-color:var(--gold);animation:pl 1s infinite}.ai.err{color:#ff7a70;border-color:#ff7a70}@keyframes pl{50%{opacity:.35}}.chatwrap{background:#0d1210;border:1px solid #2b3a32;border-radius:4px;display:flex;flex-direction:column}.chat{height:86px;overflow-y:auto;padding:6px 8px;display:flex;flex-direction:column;gap:4px;font-size:14px}.cm{max-width:88%;padding:3px 8px;border-radius:3px;line-height:1.3;overflow-wrap:anywhere}.cm.d{align-self:flex-start;background:#2a1311;color:#ffd9d5;border-left:2px solid var(--live)}.cm.p{align-self:flex-end;background:#1d2a22;color:var(--bone);border-right:2px solid var(--gold)}.cm.ty{opacity:.6;animation:pl 1s infinite}.cin{display:flex;border-top:1px solid #2b3a32}.cin input{flex:1;min-width:0;background:transparent;border:0;color:var(--bone);font-family:inherit;font-size:14px;padding:8px}.cin input:focus{outline:1px solid var(--gold)}.cin button{font-family:inherit;background:#2a1311;color:#ffd9d5;border:0;padding:0 14px;cursor:pointer}.mu{background:none;border:0;font-size:16px;color:inherit;cursor:pointer;margin-right:6px}.cfg{display:flex;flex-direction:column;gap:8px;width:min(100%,380px)}.cfg input[type=password],.cfg input[type=text]{font-family:inherit;font-size:14px;padding:9px;background:#10171a;border:1px solid #33463b;color:var(--bone);border-radius:3px}.cfg label{font-size:14px}.cfg select{font-family:inherit;font-size:14px;padding:9px;background:#10171a;border:1px solid #33463b;color:var(--bone);border-radius:3px}.cfg input[type=file]{font-size:12px;color:var(--dim);max-width:100%}
+.items{display:flex;flex-wrap:wrap;gap:6px;min-height:40px}
+.it{width:46px;height:40px;border:1px solid #33463b;background:var(--tile2);border-radius:3px;font-size:20px;color:var(--bone);display:grid;place-items:center;cursor:default;font-family:inherit}
+button.it{cursor:pointer}button.it:hover:not(:disabled){border-color:var(--gold)}button.it:disabled{opacity:.4;cursor:not-allowed}
+.mid{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+svg.gun{width:min(62%,250px);filter:drop-shadow(0 8px 12px #000)}
+.bar2{transition:transform .4s}
+.sawed .bar2{transform:translateX(70px)}
+.sawed .sawglow{opacity:1}
+.sawglow{opacity:0;transition:opacity .3s}
+.ch{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:30px}
+.sh{width:18px;height:30px;border-radius:3px 3px 1px 1px;border:1px solid #4b5b50;background:#232d27;color:var(--dim);font-size:12px;display:grid;place-items:center}
+.sh.L{background:var(--live);border-color:#ff7a70;color:#fff}.sh.B{background:var(--blank);border-color:#9cc7f5;color:#fff}
+.sh.sp{width:10px;height:18px;opacity:.6}
+.msg{min-height:3.6em;font-size:16px;line-height:1.35;max-width:96%}.msg div{opacity:.45}.msg div:last-child{opacity:1}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.go{font-family:inherit;font-size:16px;padding:13px 6px;border:1px solid #5a2824;background:#2a1311;color:#ffd9d5;border-radius:3px;cursor:pointer}
+.go.me{border-color:#4a4524;background:#25220f;color:#f3e6b4}
+.go:hover:not(:disabled){filter:brightness(1.35)}.go:disabled{opacity:.35;cursor:not-allowed}
+#ov{position:fixed;inset:0;background:#050706ee;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+#ov h1{font-size:clamp(34px,10vw,56px);font-weight:400;line-height:1;color:var(--live);text-shadow:0 0 22px #e5352c66}
+#ov p{max-width:400px;color:var(--bone);line-height:1.5;font-size:15px}
+#ov button{font-family:inherit;font-size:18px;padding:12px 30px;background:var(--live);color:#fff;border:0;border-radius:3px;cursor:pointer}
+#ov .k{color:var(--dim);font-size:13px}
+@media (prefers-reduced-motion:reduce){#app.shake,#fl{animation:none!important}}
+</style></head><body>
+<div id="fl"></div>
+<div id="app">
+  <div class="bar"><span id="rd"></span><span id="ai" class="ai"></span><span><button class="mu" id="mu" aria-label="Toggle sound">🔊</button><span class="pips" id="pips"></span></span></div>
+  <div class="side" id="ds"><div class="row"><span class="name">Dealer<span class="tag" id="dt"></span></span><span class="hp" id="dh"></span></div><div class="items" id="di"></div></div>
+  <div class="mid" id="mid">
+    <svg class="gun" viewBox="0 0 360 90" aria-hidden="true">
+      <g class="bar2"><rect x="10" y="22" width="190" height="9" rx="2" fill="#6b746d"/><rect x="10" y="33" width="190" height="9" rx="2" fill="#59615a"/>
+      <rect x="6" y="20" width="6" height="24" fill="#2b302c"/></g>
+      <rect x="150" y="46" width="66" height="14" rx="3" fill="#3a2a1d" stroke="#1e1510"/>
+      <rect x="196" y="18" width="46" height="30" rx="3" fill="#2a2f2b"/>
+      <path d="M242 24 L350 34 L338 76 L316 76 L300 52 L242 48Z" fill="#4a3322" stroke="#1e1510"/>
+      <path d="M255 52 q8 22 22 16" stroke="#2a2f2b" stroke-width="3" fill="none"/>
+      <rect class="sawglow" x="196" y="20" width="4" height="24" fill="#e5352c"/>
+    </svg>
+    <div class="ch" id="ch"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="chatwrap"><div id="chat" class="chat" aria-live="polite"></div><div class="cin"><input id="ci" type="text" maxlength="120" placeholder="Say something to the dealer…" autocomplete="off"><button id="cs">Send</button></div></div>
+  <div class="acts"><button class="go" id="sd">Shoot Dealer</button><button class="go me" id="ss">Shoot Yourself</button></div>
+  <div class="side" id="ps"><div class="row"><span class="name">You<span class="tag" id="pt"></span></span><span class="hp" id="ph"></span></div><div class="items" id="pi"></div></div>
+</div>
+<div id="ov"></div>
+<script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const ITEMS={glass:['🔍','Magnifier: see the loaded shell'],beer:['🍺','Beer: eject the shell'],cig:['🚬','Cigarettes: restore 1 charge'],saw:['🪚','Handsaw: next shot does double damage'],cuff:['⛓️','Handcuffs: opponent skips a turn']};
+const NAME={p:'You',d:'The dealer'},other=w=>w==='p'?'d':'p';
+let S,logs=[],AI={on:false,key:'',prov:'groq',model:'llama-3.3-70b-versatile',base:'http://localhost:11434/v1'},AC=null,muted=false;
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function tone(f,d,type='square',v=.15,f2=null,t0=0){if(!AC||muted)return;const t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
+function noise(d,v=.4,f=1200,t0=0){if(!AC||muted)return;const t=AC.currentTime+t0,n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f;g.gain.value=v;s.connect(fl).connect(g).connect(AC.destination);s.start(t)}
+function sfx(k){({live:()=>{noise(.5,.9,3000);tone(90,.4,'sawtooth',.4,30)},blank:()=>{tone(1800,.04,'square',.12);tone(900,.05,'square',.1,null,.05)},pump:()=>{tone(300,.05,'square',.12);tone(180,.08,'square',.12,null,.18);tone(320,.05,'square',.1,null,.42)},glass:()=>tone(900,.25,'sine',.15,1400),beer:()=>{noise(.25,.25,6000);tone(500,.1,'triangle',.12,null,.1)},cig:()=>{noise(.5,.15,2500);tone(220,.4,'sine',.1,330)},saw:()=>{noise(.7,.35,5000);tone(120,.7,'sawtooth',.2,260)},cuff:()=>{tone(1400,.05,'square',.12);tone(1700,.05,'square',.12,null,.09);tone(1100,.08,'square',.12,null,.18)},win:()=>[523,659,784].forEach((f,i)=>tone(f,.25,'triangle',.18,null,i*.15)),lose:()=>[300,220,150].forEach((f,i)=>tone(f,.4,'sawtooth',.18,null,i*.25))})[k]?.()}
+let MU=null,custom=null;
+function fade(m,to,ms,done){clearInterval(m.t);const from=m.get(),st=Date.now();m.t=setInterval(()=>{const k=Math.min(1,(Date.now()-st)/ms);m.set(from+(to-from)*k);if(k>=1){clearInterval(m.t);done&&done()}},50)}
+function music(on){if(!on){if(!MU)return;const m=MU;MU=null;fade(m,0,2500,()=>m.stop());return}
+ if(MU||(!AC&&!custom))return;let m;
+ if(custom){const a=new Audio(custom);a.loop=true;a.volume=0;a.muted=muted;a.play().catch(()=>{});m={get:()=>a.volume,set:v=>a.volume=Math.max(0,Math.min(1,v)),stop:()=>a.pause(),mute:v=>a.muted=v,max:.7}}
+ else{const g=AC.createGain(),mg=AC.createGain(),f=AC.createBiquadFilter(),lfo=AC.createOscillator(),lg=AC.createGain(),nodes=[lfo];g.gain.value=0;mg.gain.value=muted?0:1;g.connect(mg);mg.connect(AC.destination);f.type='lowpass';f.frequency.value=260;f.connect(g);lfo.frequency.value=.12;lg.gain.value=140;lfo.connect(lg);lg.connect(f.frequency);lfo.start();
+  [55,55.4,82.5].forEach(fr=>{const o=AC.createOscillator(),og=AC.createGain();o.type='sawtooth';o.frequency.value=fr;og.gain.value=.5;o.connect(og);og.connect(f);o.start();nodes.push(o)});
+  const hb=setInterval(()=>{const t=AC.currentTime,o=AC.createOscillator(),e=AC.createGain();o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(35,t+.25);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.9,t+.01);e.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(e);e.connect(g);o.start(t);o.stop(t+.35)},1100);
+  m={get:()=>g.gain.value,set:v=>g.gain.value=Math.max(0,v),stop:()=>{clearInterval(hb);nodes.forEach(n=>{try{n.stop()}catch(e){}});g.disconnect()},mute:v=>mg.gain.value=v?0:1,max:.22}}
+ MU=m;fade(m,m.max,6000)}
+let EV=[],CH=[];
+const Q={hit:['Hold still.','That one was for the house.','Feel that?'],hurt:['Hm. Lucky.','Tch.','You will pay for that.'],blank:['Click. Not yet.','Empty. This time.','Breathe while you can.'],self:['Bold. Or stupid.','Let us see your luck.']};
+function chat(who,t){typing(false);const b=$('#chat');if(!b)return;t=String(t).replace(/[<>&]/g,'').slice(0,200);CH.push((who==='d'?'dealer: ':'player: ')+t);const d=document.createElement('div');d.className='cm '+who;d.textContent=t;b.appendChild(d);while(b.children.length>40)b.removeChild(b.firstChild);b.scrollTop=b.scrollHeight}
+function typing(on){const b=$('#chat');if(!b)return;const e=b.querySelector('.ty');if(!on){if(e)e.remove();return}if(e)return;const d=document.createElement('div');d.className='cm d ty';d.textContent='…';b.appendChild(d);b.scrollTop=b.scrollHeight}
+function quip(who,at,live){if(AI.on||Math.random()>.6)return;chat('d',pick(live?(at==='p'?Q.hit:Q.hurt):(at===who?Q.self:Q.blank)))}
+function sendChat(){const i=$('#ci'),v=i.value.trim();if(!v)return;i.value='';chat('p',v)}
+const PROV={groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile','Groq API key (gsk_…)'],gemini:[null,'gemini-2.5-flash','Gemini API key'],openrouter:['https://openrouter.ai/api/v1/chat/completions','openai/gpt-4o-mini','OpenRouter API key (sk-or-…)'],mistral:['https://api.mistral.ai/v1/chat/completions','mistral-small-latest','Mistral API key'],local:[null,'','Ollama / LM Studio — no key needed']};
+function reqFor(sys,st){const u=JSON.stringify(st),h={'Content-Type':'application/json'};
+ if(AI.prov==='gemini'){h['x-goog-api-key']=AI.key;return ['https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(AI.model)+':generateContent',{method:'POST',headers:h,body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:u}]}],generationConfig:{maxOutputTokens:2000,responseMimeType:'application/json'}})}]}
+ const url=AI.prov==='local'?AI.base.replace(/\/+$/,'')+'/chat/completions':PROV[AI.prov][0];
+ if(AI.key)h.Authorization='Bearer '+AI.key;
+ return [url,{method:'POST',headers:h,body:JSON.stringify({model:AI.model,messages:[{role:'system',content:sys},{role:'user',content:u}],max_tokens:1000,temperature:.4})}]}
+function parseOA(j){const ch=j.choices&&j.choices[0];if(!ch)throw new Error('no reply: '+JSON.stringify(j).slice(0,80));const mm=ch.message||{};let c=mm.content;if(Array.isArray(c))c=c.map(p=>p.text||'').join('');const mt=String(c||mm.reasoning||'').match(/\{[\s\S]*\}/);if(!mt)throw new Error(ch.finish_reason==='length'?'ran out of tokens, try a non-thinking model':'empty reply from model');return JSON.parse(mt[0])}
+function setAI(c,t){const e=$('#ai');if(e){e.className='ai '+c;e.textContent=t}}
+async function askAI(){const live=S.shells.filter(x=>x).length,tot=S.shells.length,st={your_charges:S.hp.d,max_charges:S.max,player_charges:S.hp.p,remaining_live_shells:live,remaining_blank_shells:tot-live,live_shell_probability:tot?+(live/tot).toFixed(2):0,chambered_shell_known_to_you:S.kd?(S.shells[0]?'live':'blank'):'unknown',barrel_sawed_off:S.sawed,your_items:S.items.d,player_items:S.items.p,player_is_cuffed:S.cuffed.p,you_are_cuffed:S.cuffed.d,round:S.round,recent_events:EV.slice(-6),recent_chat:CH.slice(-6)};
+ const sys='You are the dealer in Buckshot Roulette, a menacing, terse opponent. Rules: a shotgun holds a shuffled mix of live and blank shells. Shooting a live shell removes 1 charge from whoever is hit (2 if the barrel is sawed off). If you shoot yourself with a blank you keep your turn; any other shot ends your turn. Items: glass (reveals the chambered shell), beer (ejects it), cig (+1 charge up to max), saw (next shot does double damage), cuff (opponent skips a turn). The first shell is hidden unless chambered_shell_known_to_you says otherwise. Reduce the player to 0 charges.\nStrategy, in priority order:\n- If the chambered shell is known LIVE: use saw first if you have it, then shoot_player. Never shoot_self on a known live shell.\n- If the chambered shell is known BLANK: shoot_self (you keep the turn, free information).\n- If unknown and you have glass: use glass, then act on what it shows.\n- If unknown: use live_shell_probability. At 0.6 or higher shoot_player (saw first if available). At 0.4 or lower shoot_self. In between prefer shoot_self, unless remaining_blank_shells is 0, then always shoot_player.\n- cig only when your_charges is below max_charges. cuff before a big shot when the player is not already cuffed. beer only to dodge a likely-live shell or fix bad odds; never beer when only 1 shell remains.\n- Never use an item you do not have; item actions must be in your_items.\nReply with ONLY JSON: {"action":"glass|beer|cig|saw|cuff|shoot_player|shoot_self","say":"1-2 sentences of in-character banter or narration, reacting to recent_events and answering recent_chat if the player spoke"}. Speak in a dry, ominous voice and never reveal the chambered shell unless you are bluffing.';
+ const r=await fetch(...reqFor(sys,st));
+ if(!r.ok){let d='';try{const b=await r.json();d=(b.error&&b.error.message)||JSON.stringify(b)}catch(e){}throw new Error('HTTP '+r.status+(d?': '+d:''))}const j=await r.json();if(AI.prov!=='gemini')return parseOA(j);const ch=j.candidates&&j.candidates[0];if(!ch)throw new Error('no reply: '+((j.promptFeedback&&j.promptFeedback.blockReason)||JSON.stringify(j).slice(0,80)));const t=((ch.content&&ch.content.parts)||[]).map(p=>p.text||'').join('');const mt=t.match(/\{[\s\S]*\}/);if(!mt)throw new Error(ch.finishReason==='MAX_TOKENS'?'ran out of tokens, try a non-thinking model':'empty reply from model');return JSON.parse(mt[0])}
+async function dealer(){if(!AI.on)return dealerOld();await sleep(800);
+ while(S.turn==='d'&&!S.over){setAI('think','AI thinking…');typing(true);let m;
+  try{m=await askAI().catch(async e=>{if(/HTTP (429|5\d\d)/.test(String(e.message))){setAI('think','Busy, retrying…');await sleep(3500);return askAI()}throw e})}catch(e){const msg=String(e.message||e);const friendly=(msg==='Failed to fetch'||/NetworkError|Load failed/i.test(msg))?(AI.prov==='local'?'Cannot reach '+AI.base+' — is the server running with CORS allowed (OLLAMA_ORIGINS=* ollama serve)?':'Network error / no internet: '+msg.slice(0,80)):msg;setAI('err','AI failed: '+friendly.slice(0,110)+'. Retrying…');typing(false);await sleep(/HTTP (400|401|402|403|404)/.test(msg)?10000:4000);continue}
+  if(S.over)return;const a=m.action;setAI('on','AI replied: '+String(a).slice(0,20));typing(false);if(m.say){chat('d',m.say);await sleep(1100)}
+  if(a==='shoot_player')return fire('d','p');if(a==='shoot_self')return fire('d','d');
+  if(S.items.d.includes(a)&&can('d',a)&&!(a==='beer'&&S.shells.length<2)){await use('d',a);await sleep(1300);continue}
+  setAI('err','AI gave an invalid move: '+String(a).slice(0,20));typing(false);await sleep(900)}}
+function say(t){EV.push(t);EV=EV.slice(-12);logs.push(t);logs=logs.slice(-3);render()}
+function newGame(){CH=[];EV=[];const cb=$('#chat');if(cb)cb.innerHTML='';S={round:0,wins:{p:0,d:0},res:[]};nextRound()}
+function nextRound(){S.round++;music(false);if(S.round===3)music(true);chat('d',['','Sit down. Keep your hands where I can see them.','Round two. I hope you brought luck.','Final round. Make it count.'][S.round]);S.max=rnd(2,4);S.hp={p:S.max,d:S.max};S.items={p:[],d:[]};S.cuffed={p:false,d:false};S.turn='p';S.busy=true;logs=[];S.over=false;$('#ov').style.display='none';load();say('Round '+S.round+'. '+S.max+' charges each.');setTimeout(()=>{S.busy=false;render()},1200)}
+function load(){sfx('pump');const n=rnd(2,8),l=rnd(1,n-1);S.shells=shuffle([...Array(l).fill(1),...Array(n-l).fill(0)]);S.n0=n;S.sawed=false;S.kp=S.kd=false;S.spent=[];
+ if(S.round>1)for(const w of['p','d']){const k=rnd(1,3);for(let i=0;i<k&&S.items[w].length<8;i++)S.items[w].push(pick(Object.keys(ITEMS)))}
+ S.reveal=[l,n-l];say('Loaded: '+l+' live, '+(n-l)+' blank. Order unknown.')}
+function flash(live){sfx(live?'live':'blank');const f=$('#fl');f.className='';void f.offsetWidth;f.className=live?'live':'blank';if(live){const a=$('#app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}}
+async function fire(who,at){S.busy=true;render();const live=S.shells.shift(),dmg=live?(S.sawed?2:1):0;S.sawed=false;S.kp=S.kd=false;S.spent.push(live);flash(live);
+ if(live)S.hp[at]=Math.max(0,S.hp[at]-dmg);
+ say(NAME[who]+' fired at '+(at===who?(who==='p'?'yourself':'itself'):NAME[at].toLowerCase())+(live?': LIVE. -'+dmg+' charge'+(dmg>1?'s':'')+'.':': blank.'));quip(who,at,live);
+ await sleep(1300);
+ if(S.hp[at]<=0)return endRound(at==='p'?'d':'p');
+ let next=(at===who&&!live)?who:other(who);
+ if(next!==who&&S.cuffed[next]){S.cuffed[next]=false;say(NAME[next]+(next==='p'?' are':' is')+' cuffed and skip'+(next==='p'?'':'s')+' a turn.');next=who;await sleep(1100)}
+ if(!S.shells.length){await sleep(300);load();await sleep(1700)}
+ S.turn=next;S.busy=false;render();if(next==='d')dealer()}
+function can(w,k){return k==='saw'?!S.sawed:k==='cuff'?!S.cuffed[other(w)]:k==='cig'?true:true}
+async function use(w,k){sfx(k);S.items[w].splice(S.items[w].indexOf(k),1);const o=other(w);
+ if(k==='glass'){w==='p'?S.kp=true:S.kd=true;say(NAME[w]+(w==='p'?' peer':' peers')+' into the chamber'+(w==='p'?': '+(S.shells[0]?'LIVE.':'BLANK.'):'.'))}
+ else if(k==='beer'){const s=S.shells.shift();S.spent.push(s);S.kp=S.kd=false;say('Shell ejected: '+(s?'it was LIVE.':'it was blank.'));render();
+  if(!S.shells.length){await sleep(1200);load();await sleep(1500)}}
+ else if(k==='cig'){if(S.hp[w]<S.max){S.hp[w]++;say(NAME[w]+' smoke'+(w==='p'?'':'s')+' a cigarette. +1 charge.')}else say(NAME[w]+' smoke'+(w==='p'?'':'s')+' a cigarette. Nothing to heal.')}
+ else if(k==='saw'){S.sawed=true;say('Barrel sawed off. Next live shell does 2.')}
+ else if(k==='cuff'){S.cuffed[o]=true;say(NAME[o]+(o==='p'?' are':' is')+' handcuffed.')}
+ render()}
+async function dealerOld(){await sleep(1000);
+ while(S.turn==='d'&&!S.over){const it=S.items.d,has=k=>it.includes(k);let act=null;
+  if(has('cig')&&S.hp.d<S.max)act='cig';
+  else if(has('glass')&&!S.kd)act='glass';
+  else if(has('cuff')&&!S.cuffed.p&&S.shells.length>1)act='cuff';
+  else if(has('beer')&&!S.kd&&S.shells.length>1&&Math.random()<.35)act='beer';
+  if(act){await use('d',act);await sleep(1300);continue}
+  const live=S.shells.filter(x=>x).length,p=live/S.shells.length,sh=S.kd?S.shells[0]:(p>=.5?1:0);
+  if(sh&&has('saw')&&!S.sawed&&(S.kd||p>.6)){await use('d','saw');await sleep(1200);continue}
+  return fire('d',sh?'p':'d')}}
+function endRound(win){music(false);sfx(win==='p'?'win':'lose');S.over=true;S.wins[win]++;S.res.push(win);render();
+ const ov=$('#ov');ov.style.display='flex';const done=S.wins[win]===2;
+ ov.innerHTML=done?(win==='p'?'<h1>You walk out.</h1><p>Two rounds taken. The dealer folds and the door unlocks.</p>':'<h1>Lights out.</h1><p>The dealer takes the second round. The club keeps you.</p>')+'<button id="again">Play again</button>'
+  :'<h1>'+(win==='p'?'Round won':'Round lost')+'</h1><p>Score: you '+S.wins.p+', dealer '+S.wins.d+'. First to two rounds wins.</p><button id="again">Next round</button>';
+ $('#again').onclick=()=>done?newGame():nextRound()}
+function bolts(n,m){return '⚡'.repeat(n)+'<i>'+'⚡'.repeat(m-n)+'</i>'}
+function itemsHTML(w){return S.items[w].map(k=>w==='p'?`<button class="it" data-k="${k}" title="${ITEMS[k][1]}" aria-label="${ITEMS[k][1]}">${ITEMS[k][0]}</button>`:`<div class="it" title="${ITEMS[k][1]}">${ITEMS[k][0]}</div>`).join('')}
+function render(){if(!S||!S.hp)return;
+ $('#rd').textContent='Round '+S.round+' of 3';
+ $('#pips').innerHTML=[0,1,2].map(i=>'<span class="'+(S.res[i]==='p'?'w':S.res[i]==='d'?'l':'')+'"></span>').join('');
+ $('#dh').innerHTML=bolts(S.hp.d,S.max);$('#ph').innerHTML=bolts(S.hp.p,S.max);
+ $('#di').innerHTML=itemsHTML('d');$('#pi').innerHTML=itemsHTML('p');
+ $('#dt').textContent=S.cuffed.d?'cuffed':'';$('#pt').textContent=S.cuffed.p?'cuffed':'';
+ $('#ds').classList.toggle('turn',S.turn==='d'&&!S.over);$('#ps').classList.toggle('turn',S.turn==='p'&&!S.over);
+ $('#mid').classList.toggle('sawed',S.sawed);
+ let c='';S.spent.forEach(x=>c+='<div class="sh sp '+(x?'L':'B')+'"></div>');
+ S.shells.forEach((x,i)=>{const sh=i===0&&S.kp;c+='<div class="sh '+(sh?(x?'L':'B'):'')+'">'+(sh?'':'?')+'</div>'});
+ $('#ch').innerHTML=c;
+ $('#msg').innerHTML=logs.map(t=>'<div>'+t+'</div>').join('');
+ const off=S.busy||S.turn!=='p'||S.over;
+ $('#sd').disabled=$('#ss').disabled=off;
+ document.querySelectorAll('#pi .it').forEach(b=>{b.disabled=off||!can('p',b.dataset.k)})}
+$('#cs').onclick=sendChat;$('#ci').onkeydown=e=>{if(e.key==='Enter')sendChat()};$('#mu').onclick=()=>{muted=!muted;if(MU)MU.mute(muted);$('#mu').textContent=muted?'🔇':'🔊'};$('#sd').onclick=()=>fire('p','d');$('#ss').onclick=()=>fire('p','p');
+$('#pi').onclick=async e=>{const b=e.target.closest('.it');if(!b||b.disabled||S.busy||S.turn!=='p')return;S.busy=true;render();await use('p',b.dataset.k);await sleep(500);S.busy=false;render()};
+function intro(){const ov=$('#ov');ov.style.display='flex';
+ ov.innerHTML='<h1>Buckshot<br>Roulette</h1><p>A shotgun, a dealer, and a shuffled chamber of live and blank shells. Shoot the dealer to hurt him. Shoot yourself with a blank to keep your turn. Drain his charges to win the round. Best of three.</p><p class="k">Red shell = live &nbsp; Blue shell = blank<br>🔍 look &nbsp; 🍺 eject &nbsp; 🚬 heal &nbsp; 🪚 double damage &nbsp; ⛓️ skip turn<br>Items arrive from round 2.</p><div class="cfg"><label><input type="checkbox" id="aion"> Use an AI dealer (called via API)</label><select id="aprov" aria-label="AI provider"><option value="local">Local — Ollama / LM Studio (no key)</option><option value="groq">Groq (free, no card)</option><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="mistral">Mistral</option></select><input type="text" id="abase" value="http://localhost:11434/v1" aria-label="Local API base URL"><input type="password" id="akey" placeholder="API key (not needed for local)" autocomplete="off"><input type="text" id="amod" value="llama3.2" aria-label="Model id"><label class="k">Final-round music (optional audio file)<br><input type="file" id="mf" accept="audio/*"></label><span class="k">Local: run <b>OLLAMA_ORIGINS=* ollama serve</b> (or enable CORS in LM Studio) and pull a model, e.g. <b>ollama pull llama3.2</b>. Cloud providers need internet; your key stays in this tab and is only sent to the provider you pick.</span></div><button id="st">Sit down</button>';
+ const syncProv=()=>{const v=$('#aprov').value,p=PROV[v];$('#amod').value=v==='local'?$('#amod').value||'llama3.2':p[1];$('#akey').placeholder=v==='local'?'API key (not needed for local)':p[2];$('#abase').style.display=v==='local'?'':'none'};
+ $('#aprov').onchange=syncProv;syncProv();
+ $('#st').onclick=()=>{AI.prov=$('#aprov').value;AI.base=$('#abase').value.trim()||'http://localhost:11434/v1';AI.key=$('#akey').value.trim();AI.model=$('#amod').value.trim();const want=$('#aion').checked;AI.on=want&&(AI.prov==='local'||!!AI.key)&&!!AI.model;const mf=$('#mf').files[0];custom=mf?URL.createObjectURL(mf):null;setAI(AI.on?'on':want?'err':'',AI.on?('AI dealer: '+(AI.prov==='local'?'local · ':AI.prov+' · ')+AI.model):want?'Pick a provider and key: built-in dealer':'Built-in dealer');ac();newGame()}}
+intro();
+</script></body></html>
